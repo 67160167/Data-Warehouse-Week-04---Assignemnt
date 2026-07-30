@@ -1,0 +1,58 @@
+ETL.py Change Summary
+======================
+
+This file summarizes the changes made to `ETL.py` so you can review them later.
+
+1. Fixed input file path
+   - `PROJECT_DIR` now uses the current script directory.
+   - `DATA_PATH` now points to `retail_logs.csv` in the assignment folder.
+
+2. Updated schema expectations
+   - The original ETL code expected columns like `order_id`, `customer_name`, `email`, `order_date`, and `amount`.
+   - Your CSV actually contains:
+     - `Sale_ID`
+     - `Store_Code`
+     - `Branch`
+     - `Province`
+     - `Region`
+     - `Product_Name`
+     - `Category`
+     - `Sale_Date`
+     - `Quantity`
+     - `Unit_Price`
+     - `Discount_Percent`
+
+3. Added CSV validation
+   - The script now checks that all required columns exist before processing.
+   - If any column is missing, it raises an error with the missing column list.
+
+4. Updated transformation logic
+   - Cleaned text fields and normalized `store_code`.
+   - Parsed sale dates with `parse_mixed_date()`.
+   - Converted numeric fields:
+     - `quantity`, `unit_price`, `discount_percent`
+   - Calculated `total_amount` using discount:
+     - `quantity * unit_price * (1 - discount_percent / 100)`
+
+5. Rebuilt dimensions
+   - Created `dim_store` from `store_code`, `branch`, `province`, `region`.
+   - Created `dim_product` from `product_name`, `category`.
+   - Created `dim_date` from `sale_date` and derived day/month/quarter/year.
+
+6. Fixed store deduplication
+   - Normalized store keys and collapsed duplicate `store_code` + `branch` rows.
+   - Preferred rows with real `province`/`region` values instead of `Unknown`.
+
+7. Corrected joins
+   - Joined `dim_store` using only `store_code` and `branch`.
+   - Prevented missing `store_id` values from inconsistent store rows.
+
+8. Completed load and verify steps
+   - The script now creates SQLite tables for dimensions and fact data.
+   - It loads the tables and verifies top store sales.
+
+Result
+------
+- ETL runs successfully.
+- Database output saved to `output/warehouse.db`.
+- Final result printed top 5 stores by total sales.
